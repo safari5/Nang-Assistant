@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTheme(theme) {
+      return theme is string && theme.size() <= 32 &&
+        theme in ['beacon', 'cosmic', 'botanical', 'harmonic', 'lattice', 'sanctuary', 'lotus'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProgram(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'slug', 'description', 'instructions',
+          'pinnedFromText', 'visualizerTheme', 'usageCount', 'isActive',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'slug', 'description', 'instructions',
+          'pinnedFromText', 'visualizerTheme', 'usageCount', 'isActive',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9_\\-]+$')
+        && data.description is string && data.description.size() <= 500
+        && data.instructions is string && data.instructions.size() >= 1 && data.instructions.size() <= 8000
+        && data.pinnedFromText is string && data.pinnedFromText.size() <= 4000
+        && isValidTheme(data.visualizerTheme)
+        && data.usageCount is int && data.usageCount >= 0
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemory(data, userId) {
+      return data.keys().hasAll(['ownerId', 'content', 'category', 'importance', 'pinned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'content', 'category', 'importance', 'pinned', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && data.category is string && data.category.size() <= 32
+        && data.category in ['fact', 'preference', 'goal', 'person', 'event', 'pinned']
+        && data.importance is int && data.importance >= 1 && data.importance <= 5
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'role', 'text', 'visualizerTheme', 'visualizerLabel',
+          'programName', 'audioCue', 'isPinned', 'pinnedProgramId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'role', 'text', 'visualizerTheme', 'visualizerLabel',
+          'programName', 'audioCue', 'isPinned', 'pinnedProgramId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.role is string && data.role.size() <= 16 && data.role in ['user', 'nang']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 12000
+        && isValidTheme(data.visualizerTheme)
+        && data.visualizerLabel is string && data.visualizerLabel.size() <= 120
+        && data.programName is string && data.programName.size() <= 120
+        && data.audioCue is string && data.audioCue.size() <= 40
+        && data.isPinned is bool
+        && data.pinnedProgramId is string && data.pinnedProgramId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrainingConfig(data, userId) {
+      return data.keys().hasAll(['ownerId', 'companionName', 'tone', 'coreDirectives', 'traits', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'companionName', 'tone', 'coreDirectives', 'traits', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.companionName is string && data.companionName.size() >= 1 && data.companionName.size() <= 80
+        && data.tone is string && data.tone.size() <= 40
+        && data.tone in ['warm_best_friend', 'playful_energetic', 'calm_grounding', 'sharp_strategist']
+        && data.coreDirectives is string && data.coreDirectives.size() <= 4000
+        && data.traits is list && data.traits.size() <= 10
+        && (data.traits.size() == 0 || (data.traits[0] is string && data.traits[0].size() <= 60))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrainingExample(data, userId) {
+      return data.keys().hasAll(['ownerId', 'userPrompt', 'idealResponse', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'userPrompt', 'idealResponse', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.userPrompt is string && data.userPrompt.size() >= 1 && data.userPrompt.size() <= 1000
+        && data.idealResponse is string && data.idealResponse.size() >= 1 && data.idealResponse.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+
+      match /programs/{programId} {
+        allow get: if isValidId(userId) && isValidId(programId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(programId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidProgram(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(programId) && isOwner(userId)
+          && isValidProgram(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'slug', 'description', 'instructions', 'pinnedFromText',
+            'visualizerTheme', 'usageCount', 'isActive', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(programId) && isOwner(userId);
+      }
+
+      match /memories/{memoryId} {
+        allow get: if isValidId(userId) && isValidId(memoryId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(memoryId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidMemory(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(memoryId) && isOwner(userId)
+          && isValidMemory(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'category', 'importance', 'pinned', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(memoryId) && isOwner(userId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(messageId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(messageId) && isOwner(userId)
+          && isValidMessage(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().role == existing().role
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isPinned', 'pinnedProgramId', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+      }
+
+      match /training/{configId} {
+        allow get: if isValidId(userId) && isValidId(configId) && configId == 'config' && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(configId) && configId == 'config' && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidTrainingConfig(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(configId) && configId == 'config' && isOwner(userId)
+          && isValidTrainingConfig(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'companionName', 'tone', 'coreDirectives', 'traits', 'updatedAt'
+          ]);
+      }
+
+      match /trainingExamples/{exampleId} {
+        allow get: if isValidId(userId) && isValidId(exampleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(exampleId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidTrainingExample(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(exampleId) && isOwner(userId)
+          && isValidTrainingExample(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['userPrompt', 'idealResponse', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(exampleId) && isOwner(userId);
+      }
+    }
+  }
+}

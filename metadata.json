@@ -1,0 +1,10 @@
+{
+  "name": "Practice Nang Assistant",
+  "description": "Your always-on best-friend AI companion with infinite program storage, long-term memory, custom training API, and zero-cost 3D procedural visualizers.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile isolated per owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"]
+    },
+    "Program": {
+      "title": "Program",
+      "description": "User-created or pinned AI program installed into Nang.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "pinnedFromText": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "visualizerTheme": {
+          "type": "string",
+          "enum": ["beacon", "cosmic", "botanical", "harmonic", "lattice", "sanctuary", "lotus"],
+          "maxLength": 32
+        },
+        "usageCount": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "slug",
+        "description",
+        "instructions",
+        "pinnedFromText",
+        "visualizerTheme",
+        "usageCount",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "Long-term remembered fact, preference, or pinned note stored by Nang.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["fact", "preference", "goal", "person", "event", "pinned"],
+          "maxLength": 32
+        },
+        "importance": {
+          "type": "integer"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "content", "category", "importance", "pinned", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Conversation turn between user and Nang with optional pin state and visualizer tag.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "nang"],
+          "maxLength": 16
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "visualizerTheme": {
+          "type": "string",
+          "enum": ["beacon", "cosmic", "botanical", "harmonic", "lattice", "sanctuary", "lotus"],
+          "maxLength": 32
+        },
+        "visualizerLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "programName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "audioCue": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedProgramId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "role",
+        "text",
+        "visualizerTheme",
+        "visualizerLabel",
+        "programName",
+        "audioCue",
+        "isPinned",
+        "pinnedProgramId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrainingConfig": {
+      "title": "TrainingConfig",
+      "description": "Custom personality training profile and core directives for Nang.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["warm_best_friend", "playful_energetic", "calm_grounding", "sharp_strategist"],
+          "maxLength": 40
+        },
+        "coreDirectives": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "traits": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "companionName", "tone", "coreDirectives", "traits", "createdAt", "updatedAt"]
+    },
+    "TrainingExample": {
+      "title": "TrainingExample",
+      "description": "Few-shot training example teaching Nang how to respond like the user's ideal companion.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "idealResponse": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "userPrompt", "idealResponse", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile isolated to the authenticated user."
+    },
+    "/users/{userId}/programs/{programId}": {
+      "schema": { "$ref": "#/entities/Program" },
+      "description": "Installed Nang programs owned by the user."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Long-term memories remembered by Nang for the user."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Conversation history between user and Nang."
+    },
+    "/users/{userId}/training/{configId}": {
+      "schema": { "$ref": "#/entities/TrainingConfig" },
+      "description": "Nang training configuration document per user."
+    },
+    "/users/{userId}/trainingExamples/{exampleId}": {
+      "schema": { "$ref": "#/entities/TrainingExample" },
+      "description": "Few-shot training pairs for customizing Nang's responses."
+    }
+  }
+}

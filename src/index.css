@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #0b0e14;
+    color: #f1f5f9;
+  }
+}
+
+@keyframes floatBubbleUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.92);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(0, 0px, 0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate3d(0, -34px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -52px, 0) scale(0.96);
+  }
+}
+
+.nang-effect-bubble {
+  animation: floatBubbleUp 3.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nang-effect-bubble {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Custom slim scrollbars for companion drawers */
+.nang-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.nang-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nang-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+.nang-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}
